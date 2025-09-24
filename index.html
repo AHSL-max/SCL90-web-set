@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCL-90症状自评量表测试</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .btn {
+            display: inline-block;
+            background: #4a6ee0;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(74, 110, 224, 0.3);
+        }
+        
+        .btn:hover {
+            background: #3a5bc7;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(74, 110, 224, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            box-shadow: 0 4px 10px rgba(108, 117, 125, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            box-shadow: 0 6px 15px rgba(108, 117, 125, 0.4);
+        }
+        
+        .question-container {
+            display: none;
+        }
+        
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #eaeaea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            border-color: #4a6ee0;
+            background-color: #f8f9ff;
+        }
+        
+        .option input {
+            margin-right: 15px;
+            transform: scale(1.3);
+        }
+        
+        .option label {
+            cursor: pointer;
+            font-size: 1.1rem;
+            flex: 1;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #eaeaea;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        
+        .result-container {
+            display: none;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin: 30px 0;
+        }
+        
+        .dimension-score {
+            margin: 15px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #4a6ee0;
+        }
+        
+        .score-bar {
+            height: 10px;
+            background-color: #eaeaea;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            border-radius: 5px;
+        }
+        
+        .interpretation {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border-radius: 8px;
+            border-left: 4px solid #2575fc;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .question {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SCL-90症状自评量表</h1>
+            <p class="subtitle">专业心理健康评估工具 | 2025年版</p>
+        </header>
+        
+        <div class="card" id="intro-container">
+            <h2>测试说明</h2>
+            <p>SCL-90（症状自评量表）是国际上广泛使用的心理健康评估工具，包含90道题，涵盖9个症状维度。本测试将帮助您了解近一周内的心理状态。</p>
+            <p>请根据您的实际感受选择最符合的选项，测试大约需要15-20分钟完成。</p>
+            <p><strong>注意事项：</strong>本测试结果仅供参考，不能替代专业医疗诊断。如有严重困扰，请及时咨询专业心理医生。</p>
+            <button class="btn" id="start-btn">开始测试</button>
+        </div>
+        
+        <div class="card question-container" id="question-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="question" id="question-text"></div>
+            <div class="options" id="options-container"></div>
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prev-btn">上一题</button>
+                <span id="question-counter">第 1 题 / 共 90 题</span>
+            </div>
+        </div>
+        
+        <div class="card result-container" id="result-container">
+            <h2>评估报告</h2>
+            <div id="overall-score"></div>
+            <div class="chart-container">
+                <canvas id="score-chart"></canvas>
+            </div>
+            <div id="dimension-scores"></div>
+            <div class="interpretation" id="interpretation"></div>
+            <button class="btn" id="restart-btn">重新测试</button>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2025 心理健康评估中心 | 本测试结果仅供参考，不能替代专业医疗诊断</p>
+    </footer>
+
+    <script>
+        // SCL-90题目数据 - 确保正好90道题
+        const questions = [
+            "头痛",
+            "神经过敏，心中不踏实",
+            "头脑中有不必要的想法或字句盘旋",
+            "头晕或昏倒",
+            "对异性的兴趣减退",
+            "对旁人责备求全",
+            "感到别人能控制您的思想",
+            "责怪别人制造麻烦",
+            "忘记性大",
+            "担心自己的衣饰整齐及仪态的端正",
+            "容易烦恼和激动",
+            "胸痛",
+            "害怕空旷的场所或街道",
+            "感到自己的精力下降，活动减慢",
+            "想结束自己的生命",
+            "听到旁人听不到的声音",
+            "发抖",
+            "感到大多数人都不可信任",
+            "胃口不好",
+            "容易哭泣",
+            "同异性相处时感到害羞不自在",
+            "感到受骗，中了圈套或有人想抓住您",
+            "无缘无故地突然感到害怕",
+            "自己不能控制地大发脾气",
+            "怕单独出门",
+            "经常责怪自己",
+            "腰痛",
+            "感到难以完成任务",
+            "感到孤独",
+            "感到苦闷",
+            "过分担忧",
+            "对事物不感兴趣",
+            "感到害怕",
+            "您的感情容易受到伤害",
+            "旁人能知道您的私下想法",
+            "感到别人不理解您、不同情您",
+            "感到人们对您不友好，不喜欢您",
+            "做事必须做得很慢以保证做得正确",
+            "心跳得很厉害",
+            "恶心或胃部不舒服",
+            "感到比不上他人",
+            "肌肉酸痛",
+            "感到有人在监视您、谈论您",
+            "难以入睡",
+            "做事必须反复检查",
+            "难以作出决定",
+            "怕乘电车、公共汽车、地铁或火车",
+            "呼吸有困难",
+            "一阵阵发冷或发热",
+            "因为感到害怕而避开某些东西、场合或活动",
+            "脑子变空了",
+            "身体发麻或刺痛",
+            "喉咙有梗塞感",
+            "感到前途没有希望",
+            "不能集中注意力",
+            "感到身体的某一部分软弱无力",
+            "感到紧张或容易紧张",
+            "感到手或脚发重",
+            "想到死亡的事",
+            "吃得太多",
+            "当别人看着您或谈论您时感到不自在",
+            "有一些不属于您自己的想法",
+            "有想打人或伤害他人的冲动",
+            "醒得太早",
+            "必须反复洗手、点数目或触摸某些东西",
+            "睡得不稳不深",
+            "有想摔坏或破坏东西的冲动",
+            "有一些别人没有的想法或念头",
+            "感到对别人神经过敏",
+            "在商店或电影院等人多的地方感到不自在",
+            "感到做任何事情都很困难",
+            "一阵阵恐惧或惊恐",
+            "感到在公共场合吃东西很不舒服",
+            "经常与人争论",
+            "单独一人时神经很紧张",
+            "别人对您的成绩没有作出恰当的评价",
+            "即使和别人在一起也感到孤单",
+            "感到坐立不安心神不定",
+            "感到自己没有什么价值",
+            "感到熟悉的东西变成陌生或不像是真的",
+            "大叫或摔东西",
+            "害怕会在公共场合昏倒",
+            "感到别人想占您的便宜",
+            "为一些有关性的想法而很苦恼",
+            "您认为应该因为自己的过错而受到惩罚",
+            "感到要很快把事情做完",
+            "感到自己的身体有严重问题",
+            "从未感到和其他人很亲近",
+            "感到自己有罪",
+            "感到自己的脑子有毛病"
+        ];
+
+        // 维度分类 (0-indexed)
+        const dimensions = {
+            "躯体化": [0, 3, 11, 25, 38, 39, 46, 50, 55, 56, 75],
+            "强迫症状": [2, 8, 16, 43, 44, 62, 63, 76, 85],
+            "人际关系敏感": [5, 20, 33, 36, 67, 68, 83],
+            "抑郁": [4, 13, 14, 28, 29, 30, 31, 53, 64, 69, 70, 71, 78, 86],
+            "焦虑": [1, 10, 22, 32, 47, 48, 54, 57, 72, 79],
+            "敌对": [6, 21, 58, 59, 65, 73, 81],
+            "恐怖": [12, 23, 24, 40, 49, 60, 66, 77, 82],
+            "偏执": [7, 17, 34, 35, 61, 74, 80],
+            "精神病性": [9, 15, 26, 27, 37, 41, 42, 51, 52, 84, 87, 88, 89],
+            "其他": [18, 19, 45]
+        };
+
+        const dimensionNames = Object.keys(dimensions);
+        const options = ["没有", "很轻", "中等", "偏重", "严重"];
+        const optionScores = [0, 1, 2, 3, 4];
+        
+        let currentQuestion = 0;
+        let answers = new Array(questions.length).fill(-1);
+        let chart = null;
+        
+        // DOM元素
+        const introContainer = document.getElementById('intro-container');
+        const questionContainer = document.getElementById('question-container');
+        const resultContainer = document.getElementById('result-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressBar = document.getElementById('progress');
+        const questionCounter = document.getElementById('question-counter');
+        const prevBtn = document.getElementById('prev-btn');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const overallScore = document.getElementById('overall-score');
+        const dimensionScores = document.getElementById('dimension-scores');
+        const interpretation = document.getElementById('interpretation');
+        
+        // 开始测试
+        startBtn.addEventListener('click', startTest);
+        restartBtn.addEventListener('click', restartTest);
+        prevBtn.addEventListener('click', showPreviousQuestion);
+        
+        function startTest() {
+            introContainer.style.display = 'none';
+            questionContainer.style.display = 'block';
+            showQuestion(currentQuestion);
+        }
+        
+        function showQuestion(index) {
+            // 更新进度条
+            progressBar.style.width = `${(index / questions.length) * 100}%`;
+            questionCounter.textContent = `第 ${index + 1} 题 / 共 ${questions.length} 题`;
+            
+            // 设置问题文本
+            questionText.textContent = `${index + 1}. ${questions[index]}`;
+            
+            // 清空选项容器
+            optionsContainer.innerHTML = '';
+            
+            // 创建选项
+            options.forEach((option, i) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'option';
+                input.value = i;
+                input.id = `option-${i}`;
+                input.checked = answers[index] === i;
+                
+                input.addEventListener('change', () => {
+                    answers[index] = i;
+                    // 自动跳转到下一题
+                    setTimeout(() => {
+                        if (index < questions.length - 1) {
+                            currentQuestion = index + 1;
+                            showQuestion(currentQuestion);
+                        } else {
+                            showResults();
+                        }
+                    }, 300);
+                });
+                
+                const label = document.createElement('label');
+                label.htmlFor = `option-${i}`;
+                label.textContent = option;
+                
+                optionElement.appendChild(input);
+                optionElement.appendChild(label);
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // 更新上一题按钮状态
+            prevBtn.disabled = index === 0;
+        }
+        
+        function showPreviousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+        
+        function showResults() {
+            questionContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            // 计算总分和各项维度分
+            const totalScore = answers.reduce((sum, score) => sum + (score >= 0 ? optionScores[score] : 0), 0);
+            const positiveItems = answers.filter(score => score >= 2).length; // 阳性项目数（≥2分）
+            
+            // 修复阳性症状均分计算逻辑
+            let positiveSymptomAverage = "无";
+            let positiveSymptomAverageValue = 0;
+            
+            if (positiveItems > 0) {
+                positiveSymptomAverageValue = totalScore / positiveItems;
+                positiveSymptomAverage = positiveSymptomAverageValue.toFixed(2);
+            }
+            
+            // 计算各维度分数
+            const dimensionResults = {};
+            for (const [dimension, indices] of Object.entries(dimensions)) {
+                const sum = indices.reduce((sum, index) => sum + (answers[index] >= 0 ? optionScores[answers[index]] : 0), 0);
+                dimensionResults[dimension] = {
+                    rawScore: sum,
+                    average: sum / indices.length,
+                    items: indices.length
+                };
+            }
+            
+            // 显示总分
+            overallScore.innerHTML = `
+                <h3>总体评估</h3>
+                <p>总分: <strong>${totalScore}</strong> (满分: 360)</p>
+                <p>阳性项目数: <strong>${positiveItems}</strong> (症状明显项目数)</p>
+                <p>阳性症状均分: <strong>${positiveSymptomAverage}</strong> ${positiveItems > 0 ? '(总分/阳性项目数)' : '(无阳性症状)'}</p>
+            `;
+            
+            // 显示各维度分数
+            dimensionScores.innerHTML = '<h3>各维度得分分析</h3>';
+            for (const [dimension, result] of Object.entries(dimensionResults)) {
+                const severity = result.average < 1.5 ? "正常" : 
+                                result.average < 2.5 ? "轻度" : 
+                                result.average < 3.5 ? "中度" : "重度";
+                
+                dimensionScores.innerHTML += `
+                    <div class="dimension-score">
+                        <h4>${dimension}</h4>
+                        <p>原始分: ${result.rawScore} | 均分: ${result.average.toFixed(2)} | 严重程度: ${severity}</p>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: ${(result.average / 4) * 100}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 创建图表
+            createChart(dimensionResults);
+            
+            // 显示解释
+            showInterpretation(dimensionResults, totalScore, positiveItems, positiveSymptomAverageValue);
+        }
+        
+        function createChart(dimensionResults) {
+            const ctx = document.getElementById('score-chart').getContext('2d');
+            
+            if (chart) {
+                chart.destroy();
+            }
+            
+            const labels = Object.keys(dimensionResults);
+            const data = labels.map(dim => dimensionResults[dim].average);
+            
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '各维度均分',
+                        data: data,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)',
+                            'rgba(255, 159, 64, 0.7)',
+                            'rgba(199, 199, 199, 0.7)',
+                            'rgba(83, 102, 255, 0.7)',
+                            'rgba(40, 159, 64, 0.7)',
+                            'rgba(210, 99, 132, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)',
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(199, 199, 199, 1)',
+                            'rgba(83, 102, 255, 1)',
+                            'rgba(40, 159, 64, 1)',
+                            'rgba(210, 99, 132, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 4,
+                            title: {
+                                display: true,
+                                text: '症状严重程度 (0-4分)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'SCL-90各维度症状严重程度',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        function showInterpretation(dimensionResults, totalScore, positiveItems, positiveSymptomAverageValue) {
+            let interpretationText = '<h3>结果解读</h3>';
+            
+            // 总体评估
+            if (totalScore < 160) {
+                interpretationText += '<p>您的总体症状水平在正常范围内，心理健康状况良好。</p>';
+            } else if (totalScore < 240) {
+                interpretationText += '<p>您的总体症状水平处于轻度范围，可能存在一些心理困扰。</p>';
+            } else if (totalScore < 320) {
+                interpretationText += '<p>您的总体症状水平处于中度范围，建议关注心理健康状况。</p>';
+            } else {
+                interpretationText += '<p>您的总体症状水平较高，建议寻求专业心理帮助。</p>';
+            }
+            
+            // 各维度解读
+            interpretationText += '<h4>各维度详细分析：</h4>';
+            
+            let hasHighScores = false;
+            for (const [dimension, result] of Object.entries(dimensionResults)) {
+                if (result.average >= 2) {
+                    hasHighScores = true;
+                    interpretationText += `<p><strong>${dimension}</strong>: 您的${dimension}维度得分较高，表明在此方面可能存在困扰。`;
+                    
+                    // 根据不同维度给出具体建议
+                    if (dimension === "躯体化") {
+                        interpretationText += "这可能表现为身体不适感，如头痛、胃痛等，可能与心理压力有关。</p>";
+                    } else if (dimension === "强迫症状") {
+                        interpretationText += "这可能表现为反复思考或重复行为，难以自控。</p>";
+                    } else if (dimension === "人际关系敏感") {
+                        interpretationText += "这可能表现为在人际交往中感到不自在或自卑。</p>";
+                    } else if (dimension === "抑郁") {
+                        interpretationText += "这可能表现为情绪低落、兴趣减退等抑郁症状。</p>";
+                    } else if (dimension === "焦虑") {
+                        interpretationText += "这可能表现为紧张、担心、恐惧等焦虑症状。</p>";
+                    } else if (dimension === "敌对") {
+                        interpretationText += "这可能表现为易怒、冲动或敌对情绪。</p>";
+                    } else if (dimension === "恐怖") {
+                        interpretationText += "这可能表现为对特定场所或情境的恐惧。</p>";
+                    } else if (dimension === "偏执") {
+                        interpretationText += "这可能表现为多疑、不信任他人。</p>";
+                    } else if (dimension === "精神病性") {
+                        interpretationText += "这可能表现为思维、感知或行为上的异常。</p>";
+                    } else {
+                        interpretationText += "</p>";
+                    }
+                }
+            }
+            
+            if (!hasHighScores) {
+                interpretationText += '<p>所有维度得分均在正常范围内，表明您的心理健康状况良好。</p>';
+            }
+            
+            // 阳性项目数解读
+            interpretationText += '<h4>阳性项目分析：</h4>';
+            if (positiveItems === 0) {
+                interpretationText += `<p>您无阳性项目，所有项目评分均在正常范围内。</p>`;
+            } else if (positiveItems < 30) {
+                interpretationText += `<p>您的阳性项目数为${positiveItems}，在正常范围内，表明您的症状分布较为分散。</p>`;
+            } else if (positiveItems < 50) {
+                interpretationText += `<p>您的阳性项目数为${positiveItems}，表明您在某些方面存在一定困扰。</p>`;
+            } else {
+                interpretationText += `<p>您的阳性项目数为${positiveItems}，较高，表明您在多方面存在困扰，建议关注心理健康。</p>`;
+            }
+            
+            // 阳性症状均分解读 - 修复逻辑
+            interpretationText += '<h4>阳性症状均分分析：</h4>';
+            if (positiveItems === 0) {
+                interpretationText += '<p>您无阳性症状，所有项目评分均在正常范围内。</p>';
+            } else if (positiveSymptomAverageValue < 2.0) {
+                interpretationText += `<p>您的阳性症状均分为${positiveSymptomAverageValue.toFixed(2)}，表明您的症状强度较轻。</p>`;
+            } else if (positiveSymptomAverageValue < 3.0) {
+                interpretationText += `<p>您的阳性症状均分为${positiveSymptomAverageValue.toFixed(2)}，表明您的症状强度中等。</p>`;
+            } else {
+                interpretationText += `<p>您的阳性症状均分为${positiveSymptomAverageValue.toFixed(2)}，表明您的症状强度较高，建议寻求专业帮助。</p>`;
+            }
+            
+            // 一般建议
+            interpretationText += `
+                <h4>建议：</h4>
+                <p>1. 本测试结果仅供参考，不能替代专业诊断。</p>
+                <p>2. 如果您的多个维度得分较高或感到明显困扰，建议咨询专业心理医生。</p>
+                <p>3. 保持健康的生活方式，包括规律作息、均衡饮食和适度运动。</p>
+                <p>4. 学习压力管理技巧，如深呼吸、冥想等放松方法。</p>
+                <p>5. 建立良好的社会支持系统，与亲友保持沟通。</p>
+            `;
+            
+            interpretation.innerHTML = interpretationText;
+        }
+        
+        function restartTest() {
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill(-1);
+            resultContainer.style.display = 'none';
+            introContainer.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
